@@ -7,4 +7,8 @@ export interface LaboratorySynthesis {
   likesCount: number
   imageFile?: string
   videoFile?: string
+  imageUrl?: string
+  videoUrl?: string
+  isCreator?: boolean
+  liked?: boolean
 }
