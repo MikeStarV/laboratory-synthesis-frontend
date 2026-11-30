@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button, Form } from 'react-bootstrap'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { register, signIn } from '../api/session'
 import { RequestStatus } from '../components/RequestStatus'
@@ -12,12 +12,16 @@ export function AuthPage() {
   const user = useAppSelector((state) => state.laboratorySyntheses.user)
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [searchParams] = useSearchParams()
+  const mode = searchParams.get('mode') === 'register' ? 'register' : 'login'
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
-  useEffect(() => { document.title = 'Вход · Лабораторные синтезы' }, [])
+  useEffect(() => {
+    document.title = `${mode === 'login' ? 'Вход' : 'Регистрация'} · Лабораторные синтезы`
+    setError('')
+  }, [mode])
   if (user) return <Navigate to="/" replace />
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -59,10 +63,10 @@ export function AuthPage() {
         <Button className="theme-button" type="submit" disabled={busy}>
           {mode === 'login' ? 'Войти' : 'Зарегистрироваться'}
         </Button>
-        <Button type="button" variant="outline-light" disabled={busy} onClick={() => {
-          setMode(mode === 'login' ? 'register' : 'login')
-          setError('')
-        }}>{mode === 'login' ? 'Создать аккаунт' : 'Уже есть аккаунт'}</Button>
+        {!busy && <Link className="btn btn-outline-light"
+          to={mode === 'login' ? '/auth?mode=register' : '/auth'}>
+          {mode === 'login' ? 'Создать аккаунт' : 'Уже есть аккаунт'}
+        </Link>}
         <RequestStatus busy={busy} error={error} />
       </Form>
     </main>
