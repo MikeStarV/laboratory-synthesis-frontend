@@ -45,7 +45,9 @@ export function TabBar() {
         {user
           ? <button className="tab-button" type="button" onClick={() => void exit()}
               disabled={busy || action.status === 'loading'}>{accountIcon}{busy ? 'Выход…' : 'Выход'}</button>
-          : <NavLink className="tab-button" to="/auth">{accountIcon}Вход</NavLink>}
+          : import.meta.env.MODE === 'pages'
+            ? <button className="tab-button" type="button" disabled>{accountIcon}Вход</button>
+            : <NavLink className="tab-button" to="/auth">{accountIcon}Вход</NavLink>}
       </Navbar>
     </>
   )

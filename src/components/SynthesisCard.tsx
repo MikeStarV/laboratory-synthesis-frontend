@@ -17,6 +17,7 @@ export function SynthesisCard({ synthesis, disabled, onRemove }: CardProps) {
         <Card.Title as="h2">{synthesis.name}</Card.Title>
         <p>{synthesis.durationMinutes} мин · {synthesis.temperatureCelsius} °C</p>
         <span aria-label={`Лайков: ${synthesis.likesCount}`}>♡ {synthesis.likesCount}</span>
+        <span className="synthesis-details">Подробнее <span aria-hidden="true">→</span></span>
       </Link>
       {onRemove && <Button className="theme-button remove-synthesis" disabled={disabled}
         onClick={onRemove}>Удалить</Button>}

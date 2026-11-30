@@ -12,15 +12,29 @@ type Mode = 'api' | 'mock'
 type Source = { guest: boolean }
 type Loadable = { status: Status; error: string | null; mode: Mode; requestId: string }
 
+const mockOnly = import.meta.env.MODE === 'pages'
+const allowGuestFallback = import.meta.env.DEV
+
+function mockCatalog(duration: number) {
+  return { items: laboratorySyntheses.filter((item) => item.durationMinutes <= duration), mode: 'mock' as const }
+}
+
+function mockFeed(id?: number, next?: boolean) {
+  const index = Math.max(0, laboratorySyntheses.findIndex((synthesis) => synthesis.id === id))
+  const item = laboratorySyntheses[(index + (next ? 1 : 0)) % laboratorySyntheses.length]
+  return { item, mode: 'mock' as const }
+}
+
 export const loadLaboratorySyntheses = createAsyncThunk(
   'laboratorySyntheses/loadCatalog',
   async ({ duration, guest }: Source & { duration: number }, { rejectWithValue }) => {
+    if (mockOnly) return mockCatalog(duration)
     try {
       const result = await synthesesApi.listLaboratorySyntheses({ laboratorySynthesisMaxDuration: duration })
       return { items: result.map(fromApi), mode: 'api' as const }
     } catch (error) {
-      if (guest && isServiceUnavailable(error)) {
-        return { items: laboratorySyntheses.filter((item) => item.durationMinutes <= duration), mode: 'mock' as const }
+      if (allowGuestFallback && guest && isServiceUnavailable(error)) {
+        return mockCatalog(duration)
       }
       return rejectWithValue(errorMessage(error))
     }
@@ -30,16 +44,15 @@ export const loadLaboratorySyntheses = createAsyncThunk(
 export const loadLaboratorySynthesisFeed = createAsyncThunk(
   'laboratorySyntheses/loadFeed',
   async ({ id, next, guest }: Source & { id?: number; next?: boolean }, { rejectWithValue }) => {
+    if (mockOnly) return mockFeed(id, next)
     try {
       const result = id === undefined
         ? await synthesesApi.getLaboratorySynthesisFeed({})
         : await synthesesApi.getLaboratorySynthesisFeedById({ laboratorySynthesisId: id, next })
       return { item: fromApi(result), mode: 'api' as const }
     } catch (error) {
-      if (guest && isServiceUnavailable(error)) {
-        const index = Math.max(0, laboratorySyntheses.findIndex((synthesis) => synthesis.id === id))
-        const item = laboratorySyntheses[(index + (next ? 1 : 0)) % laboratorySyntheses.length]
-        return { item, mode: 'mock' as const }
+      if (allowGuestFallback && guest && isServiceUnavailable(error)) {
+        return mockFeed(id, next)
       }
       return rejectWithValue(errorMessage(error))
     }

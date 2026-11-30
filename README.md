@@ -1,75 +1,108 @@
-# Лабораторные синтезы — ЛР6
+# РИП. Лабораторная работа № 7
 
-РИП, вариант 19 · М. В. Стариков, ИУ5-53Б
+**Лабораторные синтезы** · М. В. Стариков · ИУ5-53Б · вариант 19.
 
-Продолжение [ЛР5](https://github.com/MikeStarV/laboratory-synthesis-frontend/tree/lab5-laboratory-syntheses). Каталог и лента получают данные из FastAPI. Вход, черновики, публикация, удаление своих синтезов и лайки работают через API. Стек фронтенда — React, TypeScript, React-Bootstrap, Redux Toolkit, Axios и Vite.
+## GitHub Pages и PWA
 
-## Запуск
+Для первой публикации в репозитории фронтенда откройте **Settings → Pages → Source → GitHub Actions**. Workflow `lab7-pages.yml` собирает и публикует PWA при обновлении ветки `lab7-laboratory-syntheses`.
 
-Требуется Node.js 18 или новее.
-
-```sh
+```powershell
 npm ci
-npm run dev -- --host 127.0.0.1 --port 8016
+npm run build:pages
 ```
 
-Фронтенд откроется на `http://127.0.0.1:8016`. При недоступном API гость может открыть каталог и ленту с локальными данными. Для сборки используется `npm run build`.
+В этой сборке каталог и лента читают данные из `src/modules/mock.ts`. HashRouter поддерживает переходы по карточкам на статическом хостинге. `app.webmanifest` задаёт название, иконки и запуск отдельным окном. Service worker сохраняет оболочку и изображения каталога для запуска без сети. Видео загружаются по сети.
 
-Для запуска с сервисом используйте [бэкенд ЛР4](https://github.com/MikeStarV/laboratory_synthesis/tree/lab4). Из корня свежей копии бэкенда:
+На Android откройте опубликованный адрес в Chrome и выберите «Установить приложение» в меню. На iPhone откройте адрес в Safari и выберите «Поделиться → На экран “Домой”».
 
-```sh
-cp -n laboratory_syntheses/.env.example laboratory_syntheses/.env
-docker compose -f laboratory_syntheses/docker-compose.yml up -d --wait
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r laboratory_syntheses/requirements.txt
-alembic -c laboratory_syntheses/alembic.ini upgrade head
-python -m laboratory_syntheses.laboratory_syntheses_seed_database
-python -m uvicorn laboratory_syntheses.laboratory_syntheses_app:app --host 127.0.0.1 --port 8014
+## Бэкенд по HTTPS на телефоне
+
+Требуются Node.js, PowerShell 7 и [бэкенд ЛР4](https://github.com/MikeStarV/laboratory_synthesis/tree/lab4). Подготовьте PostgreSQL, Redis и MinIO, выполните миграции и загрузите демонстрационные данные по [инструкции ЛР4](https://github.com/MikeStarV/laboratory_synthesis/blob/lab4/LAB4_DEMO.md). В последней команде используйте порт 8014. Запустите из корня бэкенда.
+
+```powershell
+$env:SESSION_COOKIE_SECURE = 'true'
+.\.venv\Scripts\python.exe -m uvicorn laboratory_syntheses.laboratory_syntheses_app:app --host 127.0.0.1 --port 8014
 ```
 
-Swagger доступен на `http://127.0.0.1:8014/api/docs`. Прокси в [`vite.config.ts`](vite.config.ts) работают в dev и preview:
+Если FastAPI уже работает на порту 8000, перед командой `npm run serve:lan` в терминале фронтенда задайте `$env:LAB6_API_TARGET = 'http://127.0.0.1:8000'`. Для первого входа зарегистрируйте пользователя через «Настройки → Регистрация».
 
-| Путь | Куда направляется | Переменная |
-| --- | --- | --- |
-| `/api` | FastAPI, `http://127.0.0.1:8014` | `LAB6_API_TARGET` |
-| `/media-store` | Silo (MinIO), `http://127.0.0.1:9000` | `LAB6_MINIO_TARGET` |
+Подключите ноутбук и телефон к одной сети Wi-Fi. Возьмите IPv4 Wi-Fi ноутбука из `ipconfig`. Пример для `192.168.0.27`.
 
-## Страницы
-
-| Страница | Маршрут | Действия |
-| --- | --- | --- |
-| Каталог | `/#/` | Фильтр по максимальной длительности. У автора на своих карточках доступно удаление. |
-| Лента | `/#/feed`, `/#/feed/:synthesisId` | Просмотр видео, переход к следующему синтезу, установка и снятие лайка после входа. |
-| Добавление | `/#/add` | Сохранение черновика с фото и видео, затем заполнение описания, длительности и температуры и публикация. |
-| Вход | `/#/auth` | Вход или регистрация по имени и паролю. После входа в меню появляется «Выход». |
-
-## Дизайн
-
-- Мобильная колонка до **390 × 844 px**, шрифт Arial, четыре пункта нижнего меню высотой **54 px** каждый.
-- Палитра: `#ff5e22` — акцент, `#030303` — фон приложения, `#c2c2c2` — вторичный текст, `#ffffff35` — границы.
-- Лента сохраняет видео на весь экран через `object-fit: cover` и градиент за описанием. Каталог сохраняет две колонки карточек.
-- На экране добавления видны выбранные медиа и поля черновика. Для сетевых операций в интерфейсе есть индикаторы загрузки и сообщения об ошибке.
-
-В режиме API изображения и видео загружаются из MinIO через `/media-store`. В [`public/media/`](public/media) находятся файлы для автономного просмотра и медиа по умолчанию.
-
-## Архитектура
-
-| Часть | Где | Ответственность |
-| --- | --- | --- |
-| Приложение | [`src/main.tsx`](src/main.tsx), [`src/App.tsx`](src/App.tsx) | Точка входа, Redux Provider, маршруты и мобильная оболочка. |
-| Страницы | [`src/pages/`](src/pages) | Каталог, лента, добавление, вход и регистрация. |
-| Компоненты | [`src/components/`](src/components) | Карточки, фильтр, навигация и состояние запроса. |
-| Состояние | [`src/store/`](src/store) | Пользователь, фильтр, запросы каталога, ленты и черновика, состояния `idle`, `loading`, `success`, `error`. |
-| API | [`src/api/`](src/api) | Вызовы сессии, преобразование ответов и сгенерированный Axios-клиент. |
-| Локальные данные | [`src/modules/`](src/modules) | Данные гостевого режима при недоступном сервисе и выбор медиа по умолчанию. |
-
-После F5 Redux снова показывает состояние гостя. Сессионная cookie `session_id` с флагом `HttpOnly` остаётся в браузере до выхода или истечения сессии.
-
-## Генерация Axios-клиента
-
-```sh
-npm run generate:api
+```powershell
+npm ci
+npm run build
+./scripts/new-lan-certificate.ps1 -LanAddress 192.168.0.27
+$env:LAB7_TLS_DIR = (Resolve-Path .tls).Path
+npm run serve:lan
 ```
 
-Команда читает OpenAPI с `http://127.0.0.1:8014/api/openapi.json`. Другой адрес можно задать через `LAB6_SWAGGER`. [`LaboratorySynthesesService`](src/api/generated/services/LaboratorySynthesesService.ts) уже входит в репозиторий. Redux thunk в [`synthesesSlice.ts`](src/store/synthesesSlice.ts) вызывает его методы для каталога, ленты, черновиков, публикации, удаления и лайков.
+Установите **только** публичный сертификат `.tls/lab7-ca.cer` как доверенный CA на телефоне. На iPhone дополнительно включите полное доверие к этому сертификату в «Настройки → Основные → Об этом устройстве → Доверие сертификатам». Откройте `https://192.168.0.27:8443` на телефоне. Если Windows запрашивает сетевой доступ, разрешите его для частной сети. При смене IP переименуйте папку `.tls`, создайте новый сертификат и установите новый CA на телефон.
+
+Vite принимает HTTPS на порту 8443. Он отправляет запросы `/api` на FastAPI (`127.0.0.1:8014`) и `/media-store` на MinIO (`127.0.0.1:9000`). Браузер получает HTML, медиа и ответы API с одного HTTPS-адреса. Адреса сервисов задаются через `LAB6_API_TARGET` и `LAB6_MINIO_TARGET`.
+
+## Порядок показа
+
+| Кадры | Что показать |
+| --- | --- |
+| 1–2 | Открыть опубликованные GitHub Pages на телефоне и добавить PWA на экран «Домой». |
+| 3–6 | Открыть PWA, применить фильтр 45 мин, нажать «Подробнее» у карточки и вернуться в каталог. Должны сохраниться 45 мин и 3 карточки. |
+| 7 | Открыть адаптивный режим браузера и сравнить ширины 390, 768 и 1200 px. |
+| 8–12 | Открыть HTTPS-адрес ноутбука на телефоне. Показать вход, затем каталог, ленту и добавление. Каталог передаёт лимит в FastAPI и отображает список из ответа. |
+| 13–14 | Показать команды генерации сертификата, конфигурацию HTTPS в `vite.config.mjs` и действительный сертификат в браузере. |
+| 15–17 | Показать `.phone-frame`, правила `.synthesis-grid` в `src/lab7.css` и размеры изображений в `src/index.css`. |
+
+## Что объяснить на защите
+
+| Понятие | Как работает в проекте |
+| --- | --- |
+| Flux | Данные движутся в одном направлении. Интерфейс отправляет действие и читает обновлённое состояние. |
+| Redux | Store хранит фильтр. `dispatch` отправляет action, reducer обновляет состояние. При возврате из ленты каталог читает тот же фильтр из store. |
+| PWA | Браузер устанавливает веб-приложение по manifest. Service worker обслуживает кэш оболочки. |
+| GitHub Pages | Публикует статическую сборку. Vite формирует относительные пути для подпапки репозитория. |
+| Адаптивность | CSS Grid задаёт 1 колонку до 360 px, 2 от 360 px, 3 от 640 px и 4 от 960 px. Изображения сохраняют пропорции 4:3. |
+
+| Понятие | Что ответить |
+| --- | --- |
+| Action и reducer | Action описывает событие, например ввод значения фильтра. Reducer принимает текущее состояние и action и определяет следующее состояние. Компонент читает его через selector. |
+| Нативное приложение | Собирается под API целевой платформы. Примеры платформенных стеков — Swift для iOS и Kotlin для Android. |
+| Tauri | Упаковывает веб-интерфейс в устанавливаемое приложение, отображает его в системном WebView и даёт доступ к платформенным функциям через код на Rust. PWA запускает браузерный движок и устанавливается с сайта. |
+
+## Диаграмма развёртывания
+
+```mermaid
+flowchart TB
+  subgraph PHONE["Телефон"]
+    PWA["Установленная PWA: React, Redux, mock-данные, service worker и Cache Storage"]
+    WEB["Браузер: React, Redux, клиент REST API"]
+  end
+  subgraph GITHUB["GitHub"]
+    ACTIONS["GitHub Actions: сборка Vite в режиме pages"]
+    PAGES["GitHub Pages: статический сервер, HTML, JS, CSS, manifest, service worker и медиа"]
+  end
+  subgraph LAPTOP["Ноутбук в локальной сети"]
+    PROXY["Node.js / Vite: HTTPS, статическая сборка LAN, reverse proxy"]
+    API["FastAPI / Uvicorn: каталог, лента, черновики и аутентификация"]
+    subgraph DOCKER["Docker Compose"]
+      DB["PostgreSQL: пользователи, синтезы и лайки"]
+      REDIS["Redis: сессии"]
+      MINIO["MinIO: изображения и видео"]
+      ADMINER["Adminer: интерфейс администрирования БД"]
+    end
+  end
+  ACTIONS -->|"HTTPS · артефакт Pages"| PAGES
+  PWA -->|"HTTPS · статические файлы"| PAGES
+  WEB -->|"HTTPS :8443 · статика, /api и /media-store"| PROXY
+  PROXY -->|"HTTP :8014 · REST /api, JSON, multipart и cookie"| API
+  PROXY -->|"HTTP :9000 · GET медиа"| MINIO
+  API -->|"PostgreSQL/TCP :5433 · SQL"| DB
+  API -->|"RESP/TCP :6380 · session_id"| REDIS
+  API -->|"HTTP :9000 · S3 API"| MINIO
+  ADMINER -->|"PostgreSQL/TCP :5432 · SQL"| DB
+```
+
+| Действие во фронтенде | REST API через HTTPS-прокси |
+| --- | --- |
+| Вход | `POST /api/laboratory_synthesis_users/login`. Сервер возвращает `Set-Cookie: session_id`. |
+| Фильтрация каталога | `GET /api/laboratory_syntheses?laboratory_synthesis_max_duration=45` |
+| Лента и «Подробнее» | `GET /api/laboratory_syntheses/feed` и `GET /api/laboratory_syntheses/feed/{id}` |
+| Добавление | `GET /api/laboratory_syntheses/draft`, `POST /api/laboratory_syntheses` и `POST /api/laboratory_syntheses/draft/publication` |

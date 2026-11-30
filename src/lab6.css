@@ -10,3 +10,10 @@
 .feed-like-toggle { color: #fff; background: #030303b3; border-color: var(--line); font-size: .84rem; }
 .feed-like-toggle[aria-pressed="true"] { color: #ff8a59; }
 .feed-details p { max-height: 6em; overflow: auto; pointer-events: auto; }
+.phone-frame { position: relative; }
+.phone-frame :is(h1, h2, h3) { color: #fff; }
+.lab-settings-link { position: absolute; z-index: 5; top: .8rem; right: .8rem;
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+  border-radius: 50%; background: #292929; color: #fff; text-decoration: none; }
+.lab-settings-link:hover { color: #fff; background: #444; }
+.settings-actions { display: grid; gap: .75rem; }
