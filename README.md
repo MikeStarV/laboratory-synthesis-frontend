@@ -4,7 +4,7 @@
 
 ## GitHub Pages и PWA
 
-Для первой публикации в репозитории фронтенда откройте **Settings → Pages → Source → GitHub Actions**. Workflow `lab7-pages.yml` собирает и публикует PWA при обновлении ветки `lab7-laboratory-syntheses`.
+Откройте [Лабораторные синтезы на GitHub Pages](https://mikestarv.github.io/laboratory-synthesis-frontend/). В **Settings → Pages → Source** используется GitHub Actions. Workflow `lab7-pages.yml` собирает и публикует PWA при обновлении ветки `lab7-laboratory-syntheses`.
 
 ```powershell
 npm ci
@@ -61,8 +61,6 @@ Vite принимает HTTPS на порту 8443. Он отправляет з
 | GitHub Pages | Публикует статическую сборку. Vite формирует относительные пути для подпапки репозитория. |
 | Адаптивность | CSS Grid задаёт 1 колонку до 360 px, 2 от 360 px, 3 от 640 px и 4 от 960 px. Изображения сохраняют пропорции 4:3. |
 
-| Понятие | Что ответить |
-| --- | --- |
 | Action и reducer | Action описывает событие, например ввод значения фильтра. Reducer принимает текущее состояние и action и определяет следующее состояние. Компонент читает его через selector. |
 | Нативное приложение | Собирается под API целевой платформы. Примеры платформенных стеков — Swift для iOS и Kotlin для Android. |
 | Tauri | Упаковывает веб-интерфейс в устанавливаемое приложение, отображает его в системном WebView и даёт доступ к платформенным функциям через код на Rust. PWA запускает браузерный движок и устанавливается с сайта. |
@@ -105,4 +103,4 @@ flowchart TB
 | Вход | `POST /api/laboratory_synthesis_users/login`. Сервер возвращает `Set-Cookie: session_id`. |
 | Фильтрация каталога | `GET /api/laboratory_syntheses?laboratory_synthesis_max_duration=45` |
 | Лента и «Подробнее» | `GET /api/laboratory_syntheses/feed` и `GET /api/laboratory_syntheses/feed/{id}` |
-| Добавление | `GET /api/laboratory_syntheses/draft`, `POST /api/laboratory_syntheses` и `POST /api/laboratory_syntheses/draft/publication` |
+| Добавление | `GET /api/laboratory_syntheses/draft`, `POST /api/laboratory_syntheses` и `PUT /api/laboratory_syntheses/draft/publication` |
