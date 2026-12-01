@@ -39,7 +39,6 @@ export function FeedPage() {
         autoPlay muted controls loop playsInline preload="metadata" />
       <div className="feed-shade" aria-hidden="true" />
       <div className="feed-details">
-        {feed.mode === 'mock' && <span className="feed-index">Демо-данные</span>}
         <h1>{synthesis.name}</h1>
         <p>{synthesis.description}</p>
         <RequestStatus busy={busy} error={action.error} />
