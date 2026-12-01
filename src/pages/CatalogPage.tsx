@@ -38,7 +38,7 @@ export function CatalogPage() {
       <RequestStatus busy={busy} error={catalog.error ?? action.error} />
       {catalog.status === 'success' && <>
         <p className="catalog-count" role="status">Найдено: {catalog.items.length} · до {filter.maximumDuration} мин
-          {catalog.mode === 'mock' && ' · Демо-данные'}</p>
+        </p>
         {catalog.items.length ? (
           <div className="synthesis-grid">
             {catalog.items.map((synthesis) => (
